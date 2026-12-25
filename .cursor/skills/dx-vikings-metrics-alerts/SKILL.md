@@ -2,7 +2,7 @@
 name: dx-vikings-metrics-alerts
 description: >-
   DX Vikings + Outreach engineer digest for Google Chat via webhook
-  GCHAT_VIKINGS_WEBHOOK (space AAQAzmnTBMY). Score strips, Action Today,
+  GCHAT_VIKINGS_WEBHOOK (space AAQAzmnTBMY). Jira scorecard, Action Today,
   optional exception lines, stale INS PR summary. Read-only. Use --notify
   to post; scheduled Cursor Automations should follow this skill from repo.
 argument-hint: "[--notify] [--dry-notify]"
@@ -24,12 +24,14 @@ Claim success only with **HTTP 200** from the webhook. Then stop.
 ## Length budget
 
 - Keep the OUTPUT SHAPE section structure (do not invent extra sections).
-- Always include Status lines for **both** Vikings and Outreach.
-- Omit empty exception blocks only (never print "none").
+- Always include the **Vikings** and **Outreach** columns in the Jira scorecard.
+- Omit empty Jira exception blocks (never print "none" for them).
 - Jira exception lists: max 3 then "+k more" + link.
-- Stale PRs: ONE summary line with a labeled link (never list individual PRs).
+- Stale PRs: ONE summary line below the scorecard, even when the count is zero.
+  Add a labeled link when there are stale PRs; never list individual PRs.
 - Action Today: 1–2 concrete lines.
-- Internal defects: counts in Status; up to three linked Outreach P1s only
+  Put it above the Jira scorecard.
+- Internal defects: counts in the scorecard; up to three linked Outreach P1s only
   when selected for Action Today. No internal-defect detail block.
 
 ## Teams (UUIDs)
@@ -155,39 +157,51 @@ Keep the title and timestamp on the same line.
 
 ## Google Chat formatting (incoming webhook — MARKUP_SYNTAX_CHAT)
 
-- Bold = **single** asterisks: `*DX-Vikings/Outreach Health Scorecard*` `*Status*` `*Vikings:*`
+- Bold = **single** asterisks: `*DX-Vikings/Outreach Health Scorecard*`, `*Action Today*`, `*Jira Scorecard*`.
 - Do **not** use double asterisks (`**`) — webhooks print them literally.
 - Use Google Chat's `<https://url|label>` syntax for clickable labels, not
   raw URLs. Keep the footer links on one line separated by ` · `.
 - Put exactly one blank line between sections (`\n\n` in JSON), and only
-  single newlines within a section. In particular, keep the two team status
-  lines consecutive, with no blank line between them. Don't hard-wrap lines.
-- Group the three CFD counts on each team line as `CFDs n open (n unassigned / P1 n)`.
-  Keep all counts, including zeros, and use the same order for both teams.
-- No pipe tables. Prefer plain `{"text":"..."}` (not cardsV2) for this classic layout.
+  single newlines within a section. Don't hard-wrap lines.
+- Put only the Jira grid in a triple-backtick monospace block. Use spaces,
+  never tabs or pipe columns. Left-align metric labels and right-align cells
+  under each team heading. Widen a column if a count or breakdown needs it.
+- Render all tracked counts, including zero. The only `-` is Outreach
+  Unassigned BD/Security, which isn't tracked here. Keep the internal priority
+  breakdown in `P1/P2/P3` order. Don't put PR metrics in the grid.
+- Use plain `{"text":"..."}` (not cardsV2).
 
 ## Output shape
 
-```text
+````text
 *DX-Vikings/Outreach Health Scorecard* — Ddd, Mon DD, YYYY · h:mm AM/PM IST
-
-*GA Blockers:* n (Vikings n · Outreach n)
-
-*Status*
-*Vikings:* CFDs n open (n unassigned / P1 n) | Internal n (P1 n / P2 n / P3 n) | Unassigned BD n | Stale PRs n
-*Outreach:* CFDs n open (n unassigned / P1 n) | Internal n (P1 n / P2 n / P3 n)
 
 *Action Today*
 *<action area>:* <next step>
 *<second action area>:* <next step, only if needed>
 
-*Stale INS PRs:* n open (>5d, oldest Nd · author1 k, author2 m) — <FILTERED_GITHUB_URL|View stale PRs>
-(omit this whole block if n = 0)
-
-*Links:* <https://avaya.atlassian.net/issues?filter=140957|GA Blockers> · <https://avaya.atlassian.net/browse/AXP-38285|CFDs> · <https://avaya.atlassian.net/issues/?filter=134741|BlackDuck> · <https://avaya.atlassian.net/browse/AXP-39249|Vikings Internal> · <https://avaya.atlassian.net/browse/AXP-105033|ContactSPACE>
+*Jira Scorecard* — n GA blockers total
+```
+Metric                 Vikings Outreach
+GA blockers                  n        n
+Open CFDs                    n        n
+Unassigned CFDs              n        n
+Open P1 CFDs                 n        n
+Open internal defects        n        n
+Internal (P1/P2/P3)      n/n/n    n/n/n
+Unassigned BD/Security       n        -
 ```
 
-Optional (only if count > 0; after Action Today, before Stale INS PRs; max 3 items each):
+*Stale INS PRs:* n open (>5d, oldest Nd · author1 k, author2 m) — <FILTERED_GITHUB_URL|View stale PRs>
+
+*Links:* <https://avaya.atlassian.net/issues?filter=140957|GA Blockers> · <https://avaya.atlassian.net/browse/AXP-38285|CFDs> · <https://avaya.atlassian.net/issues/?filter=134741|BlackDuck> · <https://avaya.atlassian.net/browse/AXP-39249|Vikings Internal> · <https://avaya.atlassian.net/browse/AXP-105033|ContactSPACE>
+````
+
+The GA total is the sum of the two GA blocker cells. If no PRs are stale, use
+`*Stale INS PRs:* 0 open (>5d)` without age, authors, or link.
+
+Insert optional Jira exceptions after Stale INS PRs and before Links.
+Show a block only if its count is positive; show at most three issues per block:
 
 ```text
 *GA Blockers* (n)
@@ -214,6 +228,11 @@ POST:
 Then stop. No zero-filled digest. No second post.
 
 ## Delivery
+
+Before previewing or posting a normal digest, verify that Action Today comes
+first, the single grid has both team columns and all seven Jira rows, and the
+stale PR summary sits on its own line outside the grid. For the failure path,
+verify the degraded format instead; it does not include a scorecard.
 
 1. Build the full message string with real newlines.  
 2. POST once: `{"text":"<message>"}` to `$GCHAT_VIKINGS_WEBHOOK`.  
