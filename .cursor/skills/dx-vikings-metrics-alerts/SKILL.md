@@ -29,7 +29,8 @@ Claim success only with **HTTP 200** from the webhook. Then stop.
 - Jira exception lists: max 3 then "+k more" + link.
 - Stale PRs: ONE summary line with a labeled link (never list individual PRs).
 - Action Today: 1–2 concrete lines.
-- Internal defects: counts in Status only.
+- Internal defects: counts in Status; up to three linked Outreach P1s only
+  when selected for Action Today. No internal-defect detail block.
 
 ## Teams (UUIDs)
 
@@ -129,17 +130,22 @@ Build filtered GitHub URL. Never list individual PRs.
 
 Priority: Unassigned P1 CFD → GA → Unassigned BD → Unassigned CFD → P1 CFD → Stale PRs → Internal P1.
 
-- All clear → Action Today: All clear — nothing needs pickup.
-- Otherwise use 1–2 short lines that start with who acts and what they should
-  do next. Use one line per distinct action area.
+- If all clear, put `All clear — nothing needs pickup.` under Action Today.
+- Otherwise use 1–2 short lines, one per distinct action area. Start each
+  with a short bold label, then say who acts and what they should do next.
 - For stale PRs, direct PRs awaiting review to reviewers and PRs with changes
-  requested to authors. Call out the most useful batch to pick up first;
-  leave the total, oldest age, and author counts for the PR summary.
+  requested to authors. Use the `INS PRs` label and name the batch to pick up
+  first if the data supports it. Name reviewers only when confirmed by review
+  requests; otherwise say `Reviewers`. Keep totals, oldest age, and author
+  counts in the PR summary.
 - For Outreach internal P1s, distinguish work that needs triage from work
   already in progress: ask for triage or owner pickup on open items and a
   progress or blocker check on in-progress items. Keep up to three linked
-  Jira keys with their assignee and status on the same action line. Don't
-  guess owners or treat an unassigned item as owned.
+  Jira keys on the same `Outreach P1s` action line. Group tickets by next step
+  and show the assignee and status once per ticket, immediately after the key.
+  Don't repeat assignee names in an introductory list. Show `Unassigned` when
+  appropriate; don't guess owners or statuses.
+  Example: `*Outreach P1s:* Triage <https://avaya.atlassian.net/browse/KEY1|KEY1> (assignee · Open); check blockers on <https://avaya.atlassian.net/browse/KEY2|KEY2> (assignee · In Progress).`
 
 ## Timestamp
 
@@ -156,6 +162,8 @@ Keep the title and timestamp on the same line.
 - Put exactly one blank line between sections (`\n\n` in JSON), and only
   single newlines within a section. In particular, keep the two team status
   lines consecutive, with no blank line between them. Don't hard-wrap lines.
+- Group the three CFD counts on each team line as `CFDs n open (n unassigned / P1 n)`.
+  Keep all counts, including zeros, and use the same order for both teams.
 - No pipe tables. Prefer plain `{"text":"..."}` (not cardsV2) for this classic layout.
 
 ## Output shape
@@ -166,12 +174,12 @@ Keep the title and timestamp on the same line.
 *GA Blockers:* n (Vikings n · Outreach n)
 
 *Status*
-*Vikings:* Unassigned CFD n | P1 CFD n | Open CFD n | Internal n (P1 n / P2 n / P3 n) | Unassigned BD n | Stale PRs n
-*Outreach:* Unassigned CFD n | P1 CFD n | Open CFD n | Internal n (P1 n / P2 n / P3 n)
+*Vikings:* CFDs n open (n unassigned / P1 n) | Internal n (P1 n / P2 n / P3 n) | Unassigned BD n | Stale PRs n
+*Outreach:* CFDs n open (n unassigned / P1 n) | Internal n (P1 n / P2 n / P3 n)
 
 *Action Today*
-<line 1>
-<line 2 optional>
+*<action area>:* <next step>
+*<second action area>:* <next step, only if needed>
 
 *Stale INS PRs:* n open (>5d, oldest Nd · author1 k, author2 m) — <FILTERED_GITHUB_URL|View stale PRs>
 (omit this whole block if n = 0)
