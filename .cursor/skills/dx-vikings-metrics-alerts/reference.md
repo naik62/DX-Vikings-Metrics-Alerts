@@ -208,7 +208,7 @@ Include **author**. Post only to **DX-Vikings-Detail** (`spaces/AAQAzmnTBMY`), n
 
 | Body | Space | Id |
 |------|--------|-----|
-| Scorecard | **DX-Vikings-Notifications** | `spaces/AAQAHDVltd8` |
+| Scorecard | **DX-Notifications** | `spaces/AAQAHDVltd8` |
 | DX-Vikings Detail | **DX-Vikings-Detail** | `spaces/AAQAzmnTBMY` |
 | Not default | Core-Vikings `spaces/AAQA6AeJIH0` — MCP elicitation blocks this client |
 
@@ -216,7 +216,7 @@ Include **author**. Post only to **DX-Vikings-Detail** (`spaces/AAQAzmnTBMY`), n
 
 On `--notify`, **two** `send_message` calls:
 
-1. Scorecard → `spaces/AAQAHDVltd8` (DX-Vikings-Notifications)  
+1. Scorecard → `spaces/AAQAHDVltd8` (DX-Notifications)
 2. Detail → `spaces/AAQAzmnTBMY` (DX-Vikings-Detail)
 
 ### Scorecard body

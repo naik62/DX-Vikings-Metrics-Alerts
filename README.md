@@ -58,7 +58,7 @@ It is independent of the Vikings + Outreach engineer digest.
 1. Name: `DX-Pillar-Metrics-Alerts`.
 2. Repo: `naik62/DX-Vikings-Metrics-Alerts` (branch `main`).
 3. Tools: Jira MCP. No GitHub or Google Chat MCP needed.
-4. Secret: `GCHAT_DX_PILLAR_WEBHOOK`, created in **DX-Vikings-Notifications**
+4. Secret: `GCHAT_DX_PILLAR_WEBHOOK`, created in **DX-Notifications**
    (`spaces/AAQAHDVltd8`). Do not reuse `GCHAT_VIKINGS_WEBHOOK`.
 5. Paste this into **Agent instructions**:
 

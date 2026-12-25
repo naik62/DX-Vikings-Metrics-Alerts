@@ -3,7 +3,7 @@ name: dx-pillar-metrics-alerts
 description: >-
   Builds a Jira-only DX Pillar health scorecard for Vikings, Apollo, CRM, and
   Outreach. Use for scheduled DX Pillar digests or on-demand previews of GA
-  blockers, CFDs, and unassigned BD/Wiz. Posts to DX-Vikings-Notifications
+  blockers, CFDs, and unassigned BD/Wiz. Posts to DX-Notifications
   through GCHAT_DX_PILLAR_WEBHOOK only when explicitly asked to notify.
 argument-hint: "[--notify] [--dry-notify]"
 disable-model-invocation: true
@@ -19,7 +19,7 @@ and no individual issues, Vikings detail, stale PRs, or vertical team cards.
   Do not read the webhook secret or call Google Chat. Dry run wins if both
   flags are given.
 - `--notify`: build the same message and make at most one webhook POST to
-  DX-Vikings-Notifications (`spaces/AAQAHDVltd8`). See Delivery.
+  DX-Notifications (`spaces/AAQAHDVltd8`). See Delivery.
 
 ## Team order and IDs
 
