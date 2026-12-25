@@ -149,7 +149,7 @@ Keep the title and timestamp on the same line.
 
 ## Google Chat formatting (incoming webhook — MARKUP_SYNTAX_CHAT)
 
-- Bold = **single** asterisks: `*Vikings + Outreach Metrics Digest*` `*Status*` `*Vikings:*`
+- Bold = **single** asterisks: `*DX-Vikings + Outreach Metrics Digest*` `*Status*` `*Vikings:*`
 - Do **not** use double asterisks (`**`) — webhooks print them literally.
 - Use Google Chat's `<https://url|label>` syntax for clickable labels, not
   raw URLs. Keep the footer links on one line separated by ` · `.
@@ -161,7 +161,7 @@ Keep the title and timestamp on the same line.
 ## Output shape
 
 ```text
-*Vikings + Outreach Metrics Digest* — Ddd, Mon DD, YYYY · h:mm AM/PM IST
+*DX-Vikings + Outreach Metrics Digest* — Ddd, Mon DD, YYYY · h:mm AM/PM IST
 
 *GA Blockers:* n (Vikings n · Outreach n)
 
@@ -200,7 +200,7 @@ Optional (only if count > 0; after Action Today, before Stale INS PRs; max 3 ite
 POST:
 
 ```json
-{"text":"*Vikings + Outreach Metrics Digest* — <timestamp>\n\n*Status:* Data unavailable — <error>\n\n*Action Today*\nRetry next run or check Jira/GitHub access"}
+{"text":"*DX-Vikings + Outreach Metrics Digest* — <timestamp>\n\n*Status:* Data unavailable — <error>\n\n*Action Today*\nRetry next run or check Jira/GitHub access"}
 ```
 
 Then stop. No zero-filled digest. No second post.
