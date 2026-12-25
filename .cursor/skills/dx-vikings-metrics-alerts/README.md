@@ -16,13 +16,6 @@ Requires secret/env `GCHAT_VIKINGS_WEBHOOK` (incoming webhook for space `AAQAzmn
 2. Automation **must** select repo `naik62/DX-Vikings-Metrics-Alerts`.
 3. Tools: Jira MCP (+ GitHub MCP optional for INS stale PRs). **No** Google Chat MCP.
 4. Secret: `GCHAT_VIKINGS_WEBHOOK`.
-5. Agent instructions — short pointer only:
-
-```text
-Follow the repo skill at .cursor/skills/dx-vikings-metrics-alerts/SKILL.md.
-Run /dx-vikings-metrics-alerts --notify once.
-Post only via webhook secret GCHAT_VIKINGS_WEBHOOK.
-Do not use Google Chat MCP. Claim success only with HTTP 200.
-```
-
+5. Copy **Agent instructions** from the [repo README](../../../README.md#cursor-automation).
+   They fetch `main` and validate against the fetched skill on every run.
 6. Schedule: one cron per automation (e.g. `30 4 * * *` UTC = 10:00 IST).
