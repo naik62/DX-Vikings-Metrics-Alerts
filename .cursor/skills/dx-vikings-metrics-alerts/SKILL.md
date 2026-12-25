@@ -149,7 +149,7 @@ Keep the title and timestamp on the same line.
 
 ## Google Chat formatting (incoming webhook — MARKUP_SYNTAX_CHAT)
 
-- Bold = **single** asterisks: `*DX Vikings*` `*Status*` `*Vikings:*`
+- Bold = **single** asterisks: `*Vikings + Outreach Metrics Digest*` `*Status*` `*Vikings:*`
 - Do **not** use double asterisks (`**`) — webhooks print them literally.
 - Use Google Chat's `<https://url|label>` syntax for clickable labels, not
   raw URLs. Keep the footer links on one line separated by ` · `.
@@ -161,7 +161,7 @@ Keep the title and timestamp on the same line.
 ## Output shape
 
 ```text
-*DX Vikings* — Ddd, Mon DD, YYYY · h:mm AM/PM IST
+*Vikings + Outreach Metrics Digest* — Ddd, Mon DD, YYYY · h:mm AM/PM IST
 
 *GA Blockers:* n (Vikings n · Outreach n)
 
@@ -176,7 +176,7 @@ Keep the title and timestamp on the same line.
 *Stale INS PRs:* n open (>5d, oldest Nd · author1 k, author2 m) — <FILTERED_GITHUB_URL|View stale PRs>
 (omit this whole block if n = 0)
 
-*Links:* <https://avaya.atlassian.net/issues?filter=140957|GA> · <https://avaya.atlassian.net/browse/AXP-38285|CFDs> · <https://avaya.atlassian.net/issues/?filter=134741|BlackDuck> · <https://avaya.atlassian.net/browse/AXP-39249|Vikings Internal> · <https://avaya.atlassian.net/browse/AXP-105033|ContactSPACE>
+*Links:* <https://avaya.atlassian.net/issues?filter=140957|GA Blockers> · <https://avaya.atlassian.net/browse/AXP-38285|CFDs> · <https://avaya.atlassian.net/issues/?filter=134741|BlackDuck> · <https://avaya.atlassian.net/browse/AXP-39249|Vikings Internal> · <https://avaya.atlassian.net/browse/AXP-105033|ContactSPACE>
 ```
 
 Optional (only if count > 0; after Action Today, before Stale INS PRs; max 3 items each):
@@ -200,7 +200,7 @@ Optional (only if count > 0; after Action Today, before Stale INS PRs; max 3 ite
 POST:
 
 ```json
-{"text":"*DX Vikings* — <timestamp>\n\n*Status:* Data unavailable — <error>\n\n*Action Today*\nRetry next run or check Jira/GitHub access"}
+{"text":"*Vikings + Outreach Metrics Digest* — <timestamp>\n\n*Status:* Data unavailable — <error>\n\n*Action Today*\nRetry next run or check Jira/GitHub access"}
 ```
 
 Then stop. No zero-filled digest. No second post.
