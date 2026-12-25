@@ -143,7 +143,7 @@ per-team threshold.
 ## Output shape
 
 Use the current Asia/Kolkata time just before posting or previewing:
-`YYYY-MM-DD (Ddd) HH:mm IST`, with 24-hour time, e.g. `2026-12-25 (Fri) 09:15 IST`.
+`YYYY-MM-DD (Ddd) h:mm AM/PM IST`, with 12-hour time, e.g. `2026-12-25 (Fri) 3:30 PM IST`.
 Use Google Chat text markup: single asterisks for bold, `<URL|label>` for
 links, a blank line between sections, and real newlines inside sections.
 Use spaces to pad the one monospace grid, never tabs or pipe columns. Keep one
@@ -157,7 +157,7 @@ attention and Team asks. Use `All clear` if there is also no escalation; if
 an unknown-team escalation is the only issue, use `No named teams need attention`.
 
 ````text
-*DX Pillar Health Scorecard* — YYYY-MM-DD (Ddd) HH:mm IST
+*DX Pillar Health Scorecard* — YYYY-MM-DD (Ddd) h:mm AM/PM IST
 
 *Pillar pulse:* {N teams need attention — names; use "1 team" for one}
 
@@ -190,7 +190,7 @@ and a short, sanitized reason; don't paste raw errors or credentials. In
 `--notify` mode this is the one message for the run, not a second attempt.
 
 ```text
-*DX Pillar Health Scorecard* — YYYY-MM-DD (Ddd) HH:mm IST
+*DX Pillar Health Scorecard* — YYYY-MM-DD (Ddd) h:mm AM/PM IST
 
 *Pillar pulse:* Data unavailable
 *Error:* {query and short reason}
