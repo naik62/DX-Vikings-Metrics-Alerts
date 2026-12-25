@@ -4,7 +4,7 @@ Repo for the **DX Vikings + Outreach** engineer digest skill and Cursor Automati
 
 ## Skill
 
-`.cursor/skills/dx-ga-blockers/`
+`.cursor/skills/dx-vikings-metrics-alerts/`
 
 - Posts one Google Chat message via webhook secret `GCHAT_VIKINGS_WEBHOOK` (space `AAQAzmnTBMY`).
 - Read-only Jira + GitHub (stale INS PRs).
@@ -17,8 +17,8 @@ Repo for the **DX Vikings + Outreach** engineer digest skill and Cursor Automati
 4. Agent instructions:
 
 ```text
-Follow the repo skill at .cursor/skills/dx-ga-blockers/SKILL.md.
-Run /dx-ga-blockers --notify exactly once.
+Follow the repo skill at .cursor/skills/dx-vikings-metrics-alerts/SKILL.md.
+Run /dx-vikings-metrics-alerts --notify exactly once.
 Post only via webhook secret GCHAT_VIKINGS_WEBHOOK.
 Do not use Google Chat MCP.
 Claim success only with HTTP 200. Then stop.
@@ -33,5 +33,5 @@ Claim success only with HTTP 200. Then stop.
 In Cursor with this repo open:
 
 ```text
-/dx-ga-blockers --notify
+/dx-vikings-metrics-alerts --notify
 ```

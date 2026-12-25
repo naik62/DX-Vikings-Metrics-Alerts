@@ -1,11 +1,11 @@
-# dx-ga-blockers
+# dx-vikings-metrics-alerts
 
 DX Vikings + Outreach engineer digest → Google Chat via webhook.
 
 ## Interactive
 
 ```text
-/dx-ga-blockers --notify
+/dx-vikings-metrics-alerts --notify
 ```
 
 Requires secret/env `GCHAT_VIKINGS_WEBHOOK` (incoming webhook for space `AAQAzmnTBMY`).
@@ -19,8 +19,8 @@ Requires secret/env `GCHAT_VIKINGS_WEBHOOK` (incoming webhook for space `AAQAzmn
 5. Agent instructions — short pointer only:
 
 ```text
-Follow the repo skill at .cursor/skills/dx-ga-blockers/SKILL.md.
-Run /dx-ga-blockers --notify once.
+Follow the repo skill at .cursor/skills/dx-vikings-metrics-alerts/SKILL.md.
+Run /dx-vikings-metrics-alerts --notify once.
 Post only via webhook secret GCHAT_VIKINGS_WEBHOOK.
 Do not use Google Chat MCP. Claim success only with HTTP 200.
 ```

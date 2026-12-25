@@ -1,4 +1,4 @@
-# DX GA blockers + CFD — reference
+# DX Vikings Metrics Alerts — reference
 
 ## Team UUIDs (required for JQL)
 

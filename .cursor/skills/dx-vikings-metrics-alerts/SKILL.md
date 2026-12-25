@@ -1,5 +1,5 @@
 ---
-name: dx-ga-blockers
+name: dx-vikings-metrics-alerts
 description: >-
   DX Vikings + Outreach engineer digest for Google Chat via webhook
   GCHAT_VIKINGS_WEBHOOK (space AAQAzmnTBMY). Score strips, Action Today,
@@ -9,7 +9,7 @@ argument-hint: "[--notify] [--dry-notify]"
 disable-model-invocation: true
 ---
 
-# DX Vikings digest (`/dx-ga-blockers`)
+# DX Vikings Metrics Alerts (`/dx-vikings-metrics-alerts`)
 
 Build exactly **ONE** short Google Chat message for Vikings engineers
 (**Vikings + Outreach only**). On `--notify` (or when a Cursor Automation
@@ -214,7 +214,7 @@ Default (interactive): show body in Cursor chat; post only with `--notify`.
 ## Examples
 
 ```text
-/dx-ga-blockers
-/dx-ga-blockers --notify
-/dx-ga-blockers --dry-notify
+/dx-vikings-metrics-alerts
+/dx-vikings-metrics-alerts --notify
+/dx-vikings-metrics-alerts --dry-notify
 ```
