@@ -27,7 +27,7 @@ Claim success only with **HTTP 200** from the webhook. Then stop.
 - Always include Status lines for **both** Vikings and Outreach.
 - Omit empty exception blocks only (never print "none").
 - Jira exception lists: max 3 then "+k more" + link.
-- Stale PRs: ONE summary line + URL (never list individual PRs).
+- Stale PRs: ONE summary line with a labeled link (never list individual PRs).
 - Action Today: 1–2 concrete lines.
 - Internal defects: counts in Status only.
 
@@ -106,7 +106,9 @@ AND issuetype = Bug
 AND status NOT IN (Closed, Resolved, Done, Cancelled)
 ```
 
-Counts: open, P1, P2, P3. **Never list children.**
+Counts: open, P1, P2, P3. **Never list children as a detail section.**
+If Outreach internal P1s are selected for Action Today, use the key, assignee,
+and status of up to three P1s in that action line only.
 
 ### 5) Vikings Unassigned BD/Security
 
@@ -128,24 +130,38 @@ Build filtered GitHub URL. Never list individual PRs.
 Priority: Unassigned P1 CFD → GA → Unassigned BD → Unassigned CFD → P1 CFD → Stale PRs → Internal P1.
 
 - All clear → Action Today: All clear — nothing needs pickup.
-- Else 1–2 concrete lines (owner/pattern + next step). Outreach internal P1s may name up to 3 keys with assignee/status on the Action line.
+- Otherwise use 1–2 short lines that start with who acts and what they should
+  do next. Use one line per distinct action area.
+- For stale PRs, direct PRs awaiting review to reviewers and PRs with changes
+  requested to authors. Call out the most useful batch to pick up first;
+  leave the total, oldest age, and author counts for the PR summary.
+- For Outreach internal P1s, distinguish work that needs triage from work
+  already in progress: ask for triage or owner pickup on open items and a
+  progress or blocker check on in-progress items. Keep up to three linked
+  Jira keys with their assignee and status on the same action line. Don't
+  guess owners or treat an unassigned item as owned.
 
 ## Timestamp
 
-`Day, Mon DD, YYYY · h:mm AM/PM IST` (Asia/Kolkata).
+Use the current Asia/Kolkata time just before posting, with an abbreviated
+weekday (`Sat`, not `Saturday`): `Sat, Dec 26, 2026 · 3:22 AM IST`.
+Keep the title and timestamp on the same line.
 
 ## Google Chat formatting (incoming webhook — MARKUP_SYNTAX_CHAT)
 
 - Bold = **single** asterisks: `*DX Vikings*` `*Status*` `*Vikings:*`
 - Do **not** use double asterisks (`**`) — webhooks print them literally.
-- Links: raw `https://` URLs (or `<https://url|label>`).
-- Blank line between every major section (`\n\n` in JSON).
+- Use Google Chat's `<https://url|label>` syntax for clickable labels, not
+  raw URLs. Keep the footer links on one line separated by ` · `.
+- Put exactly one blank line between sections (`\n\n` in JSON), and only
+  single newlines within a section. In particular, keep the two team status
+  lines consecutive, with no blank line between them. Don't hard-wrap lines.
 - No pipe tables. Prefer plain `{"text":"..."}` (not cardsV2) for this classic layout.
 
 ## Output shape
 
 ```text
-*DX Vikings* — Day, Mon DD, YYYY · h:mm AM/PM IST
+*DX Vikings* — Ddd, Mon DD, YYYY · h:mm AM/PM IST
 
 *GA Blockers:* n (Vikings n · Outreach n)
 
@@ -157,22 +173,17 @@ Priority: Unassigned P1 CFD → GA → Unassigned BD → Unassigned CFD → P1 C
 <line 1>
 <line 2 optional>
 
-*Stale INS PRs:* n open (>5d, oldest Nd · author1 k, author2 m) — FILTERED_GITHUB_URL
+*Stale INS PRs:* n open (>5d, oldest Nd · author1 k, author2 m) — <FILTERED_GITHUB_URL|View stale PRs>
 (omit this whole block if n = 0)
 
-*Links*
-GA: https://avaya.atlassian.net/issues?filter=140957
-CFD: https://avaya.atlassian.net/browse/AXP-38285
-BD: https://avaya.atlassian.net/issues/?filter=134741
-Vikings Internal: https://avaya.atlassian.net/browse/AXP-39249
-Outreach Internal: https://avaya.atlassian.net/browse/AXP-105033
+*Links:* <https://avaya.atlassian.net/issues?filter=140957|GA> · <https://avaya.atlassian.net/browse/AXP-38285|CFDs> · <https://avaya.atlassian.net/issues/?filter=134741|BlackDuck> · <https://avaya.atlassian.net/browse/AXP-39249|Vikings Internal> · <https://avaya.atlassian.net/browse/AXP-105033|ContactSPACE>
 ```
 
 Optional (only if count > 0; after Action Today, before Stale INS PRs; max 3 items each):
 
 ```text
 *GA Blockers* (n)
-- KEY (Team · status · owner/Unassigned · Nd) — short title — https://avaya.atlassian.net/browse/KEY
+- <https://avaya.atlassian.net/browse/KEY|KEY> (Team · status · owner/Unassigned · Nd) — short title
 
 *Open P1 CFDs* (n)
 - KEY (...) — ...
