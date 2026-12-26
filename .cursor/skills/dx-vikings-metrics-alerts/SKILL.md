@@ -42,11 +42,11 @@ Never rely on Team name match alone in JQL.
 
 ## Data completeness
 
-Before calculating counts or choosing actions, confirm that **every required
-Jira query and the GitHub PR query** finished successfully and returned all
-pages. Follow the source's pagination tokens, cursors, or next links until
-its documented end-of-results signal. Do not treat a short page, client
-limit, or truncated tool output as proof of completion.
+Verify Jira and GitHub completeness independently. Before using a source's
+counts or choosing actions from it, confirm that its queries succeeded and
+returned all pages. Follow pagination tokens, cursors, or next links until
+the source's documented end-of-results signal. Do not treat a short page,
+client limit, or truncated tool output as proof of completion.
 
 For Jira, paginate each query separately, including both halves of the CFD
 union. Count distinct issue keys. If a connector truncates results, request
@@ -54,10 +54,12 @@ only the needed fields and use smaller pages. Verify the fields needed to
 classify and count issues: a confirmed empty assignee means unassigned, but
 an omitted or unreadable field is not evidence that it is empty.
 
-Use the **Failure path** if a required query fails, a page is missing, a
-cursor cannot advance, required data is unusable, or completeness cannot be
-confirmed. Do not use partial counts, substitute zeros, or mark the run all
-clear. A completed query with no matching items is a real zero.
+If a query fails, a page is missing, a cursor cannot advance, or required
+data is unusable, treat that source as unavailable. Use the **Failure path**
+only when required Jira data is incomplete or unusable. If Jira is complete
+but GitHub is not, keep the full Jira scorecard and mark only the stale PR
+summary as unavailable. Do not use partial counts or substitute zeros for the
+unavailable source. A completed query with no matching items is a real zero.
 
 ## Queries
 
@@ -156,7 +158,10 @@ an omitted `reviewDecision` or a partial GraphQL response is not usable.
 
 Priority: Unassigned P1 CFD → GA → Unassigned BD → Unassigned CFD → P1 CFD → Stale PRs → Internal P1.
 
-- If all clear, put `All clear — nothing needs pickup.` under Action Today.
+- Use `All clear — nothing needs pickup.` only when both Jira and GitHub
+  were checked successfully and neither needs action.
+- If GitHub is unavailable, choose actions from Jira only. If no Jira action
+  is needed, use `*INS PRs:* Check GitHub access or retry the PR check next run.`
 - Otherwise use 1–2 short lines, one per distinct action area. Start each
   with a short bold label, then say who acts and what they should do next.
 - For stale PRs, direct PRs awaiting review to reviewers and PRs with changes
@@ -190,7 +195,7 @@ Keep the title and timestamp on the same line.
 - Put only the Jira grid in a triple-backtick monospace block. Use spaces,
   never tabs or pipe columns. Left-align metric labels and right-align cells
   under each team heading. Widen a column if a count or breakdown needs it.
-- Render all tracked counts, including zero. The only `-` is Outreach
+- Render all tracked Jira counts, including zero. The only `-` is Outreach
   Unassigned BD/Security, which isn't tracked here. Keep the internal priority
   breakdown in `P1/P2/P3` order. Don't put PR metrics in the grid.
 
@@ -220,8 +225,11 @@ Unassigned BD/Security       n        -
 *Links:* <https://avaya.atlassian.net/issues?filter=140957|GA Blockers> · <https://avaya.atlassian.net/browse/AXP-38285|CFDs> · <https://avaya.atlassian.net/issues/?filter=134741|BlackDuck> · <https://avaya.atlassian.net/browse/AXP-39249|Vikings Internal> · <https://avaya.atlassian.net/browse/AXP-105033|ContactSPACE>
 ````
 
-The GA total is the sum of the two GA blocker cells. If no PRs are stale, use
-`*Stale INS PRs:* 0 open (>5d)` without age, authors, or link.
+The GA total is the sum of the two GA blocker cells. If the complete GitHub
+query found no stale PRs, use `*Stale INS PRs:* 0 open (>5d)` without age,
+authors, or link. If GitHub data is unavailable, use
+`*Stale INS PRs:* Unavailable — <short, sanitized reason>` instead, with no
+count, age, or author breakdown. Keep all other sections when Jira is complete.
 
 Insert optional Jira exceptions after Stale INS PRs and before Links.
 Show a block only if its count is positive; show at most three issues per block:
@@ -242,9 +250,9 @@ Show a block only if its count is positive; show at most three issues per block:
 
 ## Failure path
 
-If any required Jira or GitHub query is incomplete or unusable, return this
-degraded message with the query name and a short, sanitized reason.
-Do not include a partial scorecard.
+If any required Jira query is incomplete or unusable, return this degraded
+message with the query name and a short, sanitized reason. Do not include
+a partial Jira scorecard. A GitHub-only failure does not use this path.
 
 ```text
 *DX-Vikings/Outreach Health Scorecard* — <timestamp>
@@ -252,17 +260,19 @@ Do not include a partial scorecard.
 *Status:* Data unavailable — <error>
 
 *Action Today*
-Retry next run or check Jira/GitHub access
+Retry next run or check Jira access
 ```
 
 ## Validation
 
 Confirm the title and IST timestamp against the template and preserve line
-breaks. For a normal digest, confirm complete Jira and GitHub results,
-verify that Action Today comes first, the single grid has both team columns
-and all seven Jira rows, the stale PR summary sits outside the grid, and the
-footer links filter `140957` as `GA Blockers`. For the failure path, verify
-the degraded format and absence of a scorecard.
+breaks. For a digest with a scorecard, require complete Jira results and verify
+that Action Today comes first, the single grid has both team columns and all
+seven Jira rows, the stale PR summary sits outside the grid, and the footer
+links filter `140957` as `GA Blockers`. Require complete GitHub results for a
+numeric PR summary; otherwise require the unavailable line and no all-clear
+or PR-count-based action. For the Jira failure path, verify the degraded
+format and absence of a scorecard.
 Fix formatting in memory. Return only the validated text, with no
 surrounding fence or progress commentary. If validation cannot pass, report
 the failure to the caller without returning a deliverable message.

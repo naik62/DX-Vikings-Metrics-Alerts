@@ -11,7 +11,9 @@ health scorecard, with separate Cursor Automations and Google Chat destinations.
 ## Cursor Automation
 
 1. Select this repo and `main`. Enable Jira read access for both scorecards.
-   DX-Vikings also needs GitHub read access for the stale INS PR count.
+   DX-Vikings needs GitHub read access for the stale INS PR count. If GitHub
+   cannot be verified, it keeps the Jira scorecard and marks the PR count
+   unavailable.
 2. Choose the `<SKILL_FOLDER>`:
    - [`dx-vikings-metrics-alerts`](.cursor/skills/dx-vikings-metrics-alerts/SKILL.md):
      Vikings and Outreach, with a stale INS PR summary.
