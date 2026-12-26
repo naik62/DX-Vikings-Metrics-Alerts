@@ -6,14 +6,15 @@ health scorecard, with separate Cursor Automations and Google Chat destinations.
 > [!IMPORTANT]
 > The existing `--notify` instructions below are for the DX-Vikings and
 > DX-Pillar deployments only. If you're setting up a new destination, start
-> with [the reuse template](#reuse-dx-pillar-for-another-chat-space). Reuse
-> the scorecard in dry mode and configure your own delivery.
+> with [the reuse template](#reuse-dx-pillar-for-another-chat-space). It uses
+> the build-only skill and keeps delivery in your Automation.
 
 ## Reuse DX Pillar for another Chat space
 
 1. Select this repo and `main` for the new Automation. Enable read-only Jira
-   access. The existing skill reports on Vikings, Apollo, CRM, and Outreach;
-   changing the Chat destination does not change the Jira team scope.
+   access. The [build-only skill](.cursor/skills/dx-pillar-scorecard/SKILL.md)
+   reports on Vikings, Apollo, CRM, and Outreach; changing the Chat
+   destination does not change the Jira team scope.
 2. Create an incoming webhook in the intended Chat space. Store its full URL
    as a new Cursor **Runtime Secret**. Do not copy the existing DX secrets.
 3. Paste the template below into the new Automation only. Replace
@@ -35,12 +36,11 @@ git fetch --no-tags origin refs/heads/main
 git rev-parse --verify FETCH_HEAD
 
 Log the resulting SHA and substitute it in this command:
-git show <SHA>:.cursor/skills/dx-pillar-metrics-alerts/SKILL.md
+git show <SHA>:.cursor/skills/dx-pillar-scorecard/SKILL.md
 Stop if any Git command fails.
 
-Use the fetched skill once in --dry-notify mode to build and validate the
-message. Reuse its Jira queries, thresholds, formatting, and failure message.
-Do not invoke --notify or use the skill's built-in delivery route.
+Use the fetched build-only skill once. Use its validated normal or degraded
+message as the body; if it cannot validate either, stop without posting.
 
 POST the validated text once as JSON {"text":"..."} using the verified webhook.
 Preserve the line breaks. Do not use Google Chat MCP, retry, or follow redirects.
@@ -101,9 +101,10 @@ Preview in Cursor with this repo open:
 This configuration is for the existing **DX-Notifications** destination.
 For another space, use [the reuse template](#reuse-dx-pillar-for-another-chat-space).
 
-The [DX Pillar skill](.cursor/skills/dx-pillar-metrics-alerts/SKILL.md) reports
-GA blockers, CFDs, and unassigned BD/Wiz for Vikings, Apollo, CRM, and Outreach.
-It is independent of the Vikings + Outreach engineer digest.
+The [DX Pillar delivery skill](.cursor/skills/dx-pillar-metrics-alerts/SKILL.md)
+loads the [build-only skill](.cursor/skills/dx-pillar-scorecard/SKILL.md) from
+the same commit and posts to the existing space. The saved Agent instructions
+below still use the same delivery entry point.
 
 1. Name: `DX-Pillar-Metrics-Alerts`.
 2. Repo: `naik62/DX-Vikings-Metrics-Alerts` (branch `main`).
@@ -130,4 +131,4 @@ with HTTP 200 and a message ID for that space. Then stop.
 ```
 
 6. Choose the DX Pillar schedule separately. For a preview without a Chat post,
-   run `/dx-pillar-metrics-alerts --dry-notify` in Cursor.
+   run `/dx-pillar-scorecard` in Cursor.
