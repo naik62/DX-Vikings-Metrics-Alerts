@@ -23,4 +23,4 @@ to Chat; the Automation handles delivery separately.
    Set the skill folder, expected Chat space ID, and runtime secret name in
    the Automation. The prompt fetches `main`, uses the build-only skill,
    and verifies the destination before sending.
-5. Set the trigger using the [UTC schedule examples](../../../README.md#schedule-examples).
+5. Set the trigger using the [UTC schedule](../../../README.md#schedule).

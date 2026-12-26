@@ -1,8 +1,10 @@
 # DX-Vikings-Metrics-Alerts
 
-Repo for the **DX Vikings + Outreach** engineer digest and **DX Pillar**
-health scorecard. Each can be reused by separate Cursor Automations for
-different Google Chat destinations.
+Repo for two Cursor Automations:
+
+- **DX-Vikings-Dashboard-Alerts** posts the Vikings/Outreach health scorecard
+  to the Vikings team space.
+- **DX-Leads-Alerts** posts the DX Pillar health scorecard to DX-Leads.
 
 > [!IMPORTANT]
 > Both skills are build-only. Use the same [Agent instructions template](#cursor-automation)
@@ -13,12 +15,13 @@ different Google Chat destinations.
 
 1. Select `naik62/DX-Vikings-Metrics-Alerts` on `main` and enable Jira MCP
    for read-only issue searches. Set the repository selection by scorecard:
-   - **DX-Vikings:** In the repository picker, use **Select Multiple** to
-     attach this repo and `Solutions-and-Technology/infinity-notification-service`
-     (INS). Run the skill-fetch commands from the **metrics repo checkout**.
-     The cloud agent reads PRs via `gh`; GitHub MCP is not required.
-   - **DX Pillar:** Attach only the metrics repo. The scorecard reads Jira
-     and does not query GitHub for metrics.
+   - **DX-Vikings-Dashboard-Alerts:** In the repository picker, use
+     **Select Multiple** to attach this repo and
+     `Solutions-and-Technology/infinity-notification-service` (INS). Run the
+     skill-fetch commands from the **metrics repo checkout**. The cloud agent
+     reads PRs via `gh`; GitHub MCP is not required.
+   - **DX-Leads-Alerts:** Attach only the metrics repo. The scorecard reads
+     Jira and does not query GitHub for metrics.
 2. Choose the `<SKILL_FOLDER>`:
    - [`dx-vikings-metrics-alerts`](.cursor/skills/dx-vikings-metrics-alerts/SKILL.md):
      Vikings and Outreach, with a stale INS PR summary.
@@ -33,7 +36,7 @@ different Google Chat destinations.
    the regular Chat space link, and
    `<TEAM_WEBHOOK_SECRET>` with the secret's **name**, never its value.
 5. Run the Automation once and confirm one message appears in the intended
-   space. Keep the existing schedule when migrating an Automation.
+   space.
 
 ```text
 Run once per trigger. Expected destination: spaces/<EXPECTED_SPACE_ID>.
@@ -63,15 +66,10 @@ Otherwise report a sanitized error or unconfirmed delivery. Never log the
 webhook URL. Then stop.
 ```
 
-### Schedule examples
+### Schedule
 
-For a trigger that uses UTC:
-
-- `30 4,10 * * *` runs daily at **10:00 AM and 4:00 PM IST** in one trigger.
-- `30 4 * * *` runs at 10:00 AM IST; `0 10 * * *` runs at 3:30 PM IST.
-  Use separate triggers for these two times because their UTC minutes differ.
-
-Check the saved trigger’s next-run preview to confirm the schedule.
+Use one UTC trigger per Automation: `30 4,10 * * *` runs daily at
+**10:00 AM and 4:00 PM IST**. Check the saved trigger’s next-run preview.
 
 ### Troubleshoot stale PR access
 
@@ -95,15 +93,3 @@ Preview in Cursor with this repo open:
 /dx-vikings-metrics-alerts
 /dx-pillar-metrics-alerts
 ```
-
-## DX Pillar Automation
-
-Use [the shared template](#cursor-automation) with `dx-pillar-metrics-alerts`.
-Replace any older prompt that delegated delivery to `--notify` or pointed
-to a separate builder path.
-
-## Reuse DX Pillar for another Chat space
-
-Use the [shared template](#cursor-automation) with a different expected
-space ID and a separate webhook secret. The same skill builds the scorecard
-for DX-Notifications, DX-Leads, or any other configured destination.
