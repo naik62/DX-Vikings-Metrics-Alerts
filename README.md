@@ -1,7 +1,8 @@
 # DX-Vikings-Metrics-Alerts
 
 Repo for the **DX Vikings + Outreach** engineer digest and **DX Pillar**
-health scorecard, with separate Cursor Automations and Google Chat destinations.
+health scorecard. Each can be reused by separate Cursor Automations for
+different Google Chat destinations.
 
 > [!IMPORTANT]
 > Both skills are build-only. Use the same [Agent instructions template](#cursor-automation)
@@ -10,10 +11,14 @@ health scorecard, with separate Cursor Automations and Google Chat destinations.
 
 ## Cursor Automation
 
-1. Select this repo and `main`. Enable Jira read access for both scorecards.
-   DX-Vikings needs GitHub read access for the stale INS PR count. If GitHub
-   cannot be verified, it keeps the Jira scorecard and marks the PR count
-   unavailable.
+1. Select `naik62/DX-Vikings-Metrics-Alerts` on `main` and enable Jira MCP
+   for read-only issue searches. Set the repository selection by scorecard:
+   - **DX-Vikings:** In the repository picker, use **Select Multiple** to
+     attach this repo and `Solutions-and-Technology/infinity-notification-service`
+     (INS). Run the skill-fetch commands from the **metrics repo checkout**.
+     The cloud agent reads PRs via `gh`; GitHub MCP is not required.
+   - **DX Pillar:** Attach only the metrics repo. The scorecard reads Jira
+     and does not query GitHub for metrics.
 2. Choose the `<SKILL_FOLDER>`:
    - [`dx-vikings-metrics-alerts`](.cursor/skills/dx-vikings-metrics-alerts/SKILL.md):
      Vikings and Outreach, with a stale INS PR summary.
@@ -39,7 +44,7 @@ chat.googleapis.com on the default HTTPS port, with the exact path
 Stop if a placeholder is unchanged, the secret is missing, or the URL does
 not match the expected space. Do not use any other webhook as a fallback.
 
-In the automation repo, fetch main:
+In the naik62/DX-Vikings-Metrics-Alerts checkout, fetch main:
 git fetch --no-tags origin refs/heads/main
 git rev-parse --verify FETCH_HEAD
 
@@ -58,8 +63,29 @@ Otherwise report a sanitized error or unconfirmed delivery. Never log the
 webhook URL. Then stop.
 ```
 
-For a trigger that uses UTC, examples are 10:00 AM IST → `30 4 * * *` and
-3:30 PM IST → `0 10 * * *`.
+### Schedule examples
+
+For a trigger that uses UTC:
+
+- `30 4,10 * * *` runs daily at **10:00 AM and 4:00 PM IST** in one trigger.
+- `30 4 * * *` runs at 10:00 AM IST; `0 10 * * *` runs at 3:30 PM IST.
+  Use separate triggers for these two times because their UTC minutes differ.
+
+Check the saved trigger’s next-run preview to confirm the schedule.
+
+### Troubleshoot stale PR access
+
+If GitHub access fails, the Vikings digest keeps the Jira scorecard and marks
+**Stale INS PRs** unavailable. Check that both repos are attached and test
+from the Automation’s cloud runtime, where the `gh` credentials may differ
+from your local session:
+
+```sh
+gh pr list --repo Solutions-and-Technology/infinity-notification-service --state open --limit 1 --json number,reviewDecision
+```
+
+This checks access only. The skill still needs complete, paginated PR data
+to calculate the metric.
 
 ## Interactive
 
