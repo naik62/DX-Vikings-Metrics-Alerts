@@ -1,4 +1,9 @@
-# DX Vikings Metrics Alerts — reference
+# DX Vikings Metrics Alerts — historical query notes
+
+These are notes from the earlier combined digest. Do not use them to run an
+Automation. Use the current [Vikings skill](SKILL.md) or
+[Pillar skill](../dx-pillar-metrics-alerts/SKILL.md) for reporting rules, and the
+[shared Automation template](../../../README.md#cursor-automation) for delivery.
 
 ## Team UUIDs (required for JQL)
 
@@ -176,7 +181,7 @@ AND assignee is EMPTY
 
 Replace with saved filter IDs when teams publish them (same pattern as 134741).
 
-## 5) Stale PRs — infinity-notification-service (Detail space only)
+## 5) Stale PRs — infinity-notification-service
 
 Repo: `Solutions-and-Technology/infinity-notification-service`
 
@@ -187,8 +192,7 @@ gh pr list --repo Solutions-and-Technology/infinity-notification-service \
   --limit 50
 ```
 
-Count where: `isDraft = false`, `createdAt` < now−5d, `reviewDecision ≠ APPROVED`.  
-Include **author**. Post only to **DX-Vikings-Detail** (`spaces/AAQAzmnTBMY`), never in the scorecard.
+Count where: `isDraft = false`, `createdAt` < now−5d, `reviewDecision ≠ APPROVED`.
 
 ## Fields
 
@@ -204,55 +208,10 @@ Include **author**. Post only to **DX-Vikings-Detail** (`spaces/AAQAzmnTBMY`), n
 | Gating label | `26.4_End_LaunchGating` |
 | BlackDuck (Vikings) | filter `134741` |
 
-## Chat spaces
-
-| Body | Space | Id |
-|------|--------|-----|
-| Scorecard | **DX-Notifications** | `spaces/AAQAHDVltd8` |
-| DX-Vikings Detail | **DX-Vikings-Detail** | `spaces/AAQAzmnTBMY` |
-| Not default | Core-Vikings `spaces/AAQA6AeJIH0` — MCP elicitation blocks this client |
-
-## Notify shape — two spaces
-
-On `--notify`, **two** `send_message` calls:
-
-1. Scorecard → `spaces/AAQAHDVltd8` (DX-Notifications)
-2. Detail → `spaces/AAQAzmnTBMY` (DX-Vikings-Detail)
-
-### Scorecard body
-
-```markdown
-**DX Health** (YYYY-MM-DD)
-_DX Pillar_
-
-| Metric | Vikings | Apollo | CRM | Outreach |
-| --- | --- | --- | --- | --- |
-| GA blockers | n | n | n | n |
-| Unassigned CFDs | n | n | n | n |
-| Open P1 CFDs | n | n | n | n |
-| Total open CFDs | n | n | n | n |
-| Unassigned BD/Security | n | n | n | n |
-
-**Ask:** <one line> | No escalations
-
-GA / CFD / BD links
-```
-
-### Detail body (Vikings + Outreach)
-
-Vikings: full drill-downs + stale INS PRs with author (see SKILL.md).
-
-Outreach ContactSPACE defects under **AXP-105033** (`27.1 - Defects Backlog/GA Bug Fixes - ContactSPACE`):
-```jql
-parent = AXP-105033 AND status NOT IN (Closed, Resolved, Done, Cancelled)
-```
-Report **counts only** (total open + by priority P1/P2/P3) + link to the parent — **never** dump the child list in Chat.
-
 ## MCP / CLI
 
 1. Jira: `searchJiraIssuesUsingJql` (`view: "evidence"`); paginate.  
-2. PRs (Detail only): `gh pr list` or GitHub MCP.  
-3. `--notify` → scorecard to `AAQAHDVltd8`, Detail to `AAQAzmnTBMY`.
+2. PRs: `gh pr list` or GitHub MCP.
 
 ## Probe notes (2026-12-24)
 

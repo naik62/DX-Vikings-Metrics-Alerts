@@ -1,25 +1,22 @@
 ---
 name: dx-vikings-metrics-alerts
 description: >-
-  DX Vikings + Outreach engineer digest for Google Chat via webhook
-  GCHAT_VIKINGS_WEBHOOK (space AAQAzmnTBMY). Jira scorecard, Action Today,
-  optional exception lines, stale INS PR summary. Read-only. Use --notify
-  to post; scheduled Cursor Automations should follow this skill from repo.
-argument-hint: "[--notify] [--dry-notify]"
+  Builds a read-only DX Vikings + Outreach engineer digest with a Jira
+  scorecard, Action Today, optional exceptions, and a stale INS PR summary.
+  Use for an interactive preview or to supply text to a separately
+  configured Automation. Never posts.
 disable-model-invocation: true
 ---
 
 # DX Vikings Metrics Alerts (`/dx-vikings-metrics-alerts`)
 
-Build exactly **ONE** short Google Chat message for Vikings engineers
-(**Vikings + Outreach only**). On `--notify` (or when a Cursor Automation
-instructs you to notify), post **once** via incoming webhook secret
-`GCHAT_VIKINGS_WEBHOOK`.
+Build and validate one short message for **Vikings and Outreach only**.
+Read Jira and GitHub; do not write to either. Do not include Apollo or CRM.
 
-**Do not** use Google Chat MCP / `send_message` for delivery.
-**Do not** include Apollo or CRM. **Do not** post to `AAQAHDVltd8` or `AAQA6AeJIH0`.
-
-Claim success only with **HTTP 200** from the webhook. Then stop.
+This skill only returns the final message text. Show it as a preview when
+invoked interactively; when invoked by another workflow, return the text to
+that workflow. Never read a delivery credential, call Google Chat, or post
+a message, regardless of arguments passed to this skill.
 
 ## Length budget
 
@@ -151,17 +148,17 @@ Priority: Unassigned P1 CFD → GA → Unassigned BD → Unassigned CFD → P1 C
 
 ## Timestamp
 
-Use the current Asia/Kolkata time just before posting, with an abbreviated
+Use the current Asia/Kolkata time just before finalizing, with an abbreviated
 weekday (`Sat`, not `Saturday`): `Sat, Dec 26, 2026 · 3:22 AM IST`.
 Keep the title and timestamp on the same line.
 
-## Google Chat formatting (incoming webhook — MARKUP_SYNTAX_CHAT)
+## Google Chat formatting
 
 - Bold = **single** asterisks: `*DX-Vikings/Outreach Health Scorecard*`, `*Action Today*`, `*Jira Scorecard*`.
-- Do **not** use double asterisks (`**`) — webhooks print them literally.
+- Do **not** use double asterisks (`**`) — they can render literally.
 - Use Google Chat's `<https://url|label>` syntax for clickable labels, not
   raw URLs. Keep the footer links on one line separated by ` · `.
-- Put exactly one blank line between sections (`\n\n` in JSON), and only
+- Put exactly one blank line between sections, and only
   single newlines within a section. Don't hard-wrap lines.
 - Put only the Jira grid in a triple-backtick monospace block. Use spaces,
   never tabs or pipe columns. Left-align metric labels and right-align cells
@@ -169,7 +166,6 @@ Keep the title and timestamp on the same line.
 - Render all tracked counts, including zero. The only `-` is Outreach
   Unassigned BD/Security, which isn't tracked here. Keep the internal priority
   breakdown in `P1/P2/P3` order. Don't put PR metrics in the grid.
-- Use plain `{"text":"..."}` (not cardsV2).
 
 ## Output shape
 
@@ -219,40 +215,25 @@ Show a block only if its count is positive; show at most three issues per block:
 
 ## Failure path
 
-POST:
-
-```json
-{"text":"*DX-Vikings/Outreach Health Scorecard* — <timestamp>\n\n*Status:* Data unavailable — <error>\n\n*Action Today*\nRetry next run or check Jira/GitHub access"}
-```
-
-Then stop. No zero-filled digest. No second post.
-
-## Delivery
-
-Before previewing or posting a normal digest, verify that Action Today comes
-first, the single grid has both team columns and all seven Jira rows, and the
-stale PR summary sits on its own line outside the grid. For the failure path,
-verify the degraded format instead; it does not include a scorecard.
-
-1. Build the full message string with real newlines.  
-2. POST once: `{"text":"<message>"}` to `$GCHAT_VIKINGS_WEBHOOK`.  
-3. Escape JSON (`\n`, `\"`).  
-4. Prefer: `curl -sS -X POST -H "Content-Type: application/json" --data-binary @- "$GCHAT_VIKINGS_WEBHOOK"`.  
-5. No Chat MCP. Success = HTTP 200. Stop.
-
-## Inputs
-
-| Arg | Meaning |
-|-----|---------|
-| `--notify` | Query + POST webhook |
-| `--dry-notify` | Build body; do not POST |
-
-Default (interactive): show body in Cursor chat; post only with `--notify`.
-
-## Examples
+If required Jira or GitHub data is unavailable, return this degraded message
+with a short, sanitized error. Do not fill missing counts with zeros.
 
 ```text
-/dx-vikings-metrics-alerts
-/dx-vikings-metrics-alerts --notify
-/dx-vikings-metrics-alerts --dry-notify
+*DX-Vikings/Outreach Health Scorecard* — <timestamp>
+
+*Status:* Data unavailable — <error>
+
+*Action Today*
+Retry next run or check Jira/GitHub access
 ```
+
+## Validation
+
+Confirm the title and IST timestamp against the template and preserve line
+breaks. For a normal digest, verify that Action Today comes first, the single
+grid has both team columns and all seven Jira rows, the stale PR summary sits
+outside the grid, and the footer links filter `140957` as `GA Blockers`. For
+the failure path, verify the degraded format and absence of a scorecard.
+Fix formatting in memory. Return only the validated text, with no
+surrounding fence or progress commentary. If validation cannot pass, report
+the failure to the caller without returning a deliverable message.

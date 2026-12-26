@@ -4,24 +4,29 @@ Repo for the **DX Vikings + Outreach** engineer digest and **DX Pillar**
 health scorecard, with separate Cursor Automations and Google Chat destinations.
 
 > [!IMPORTANT]
-> The existing `--notify` instructions below are for DX-Vikings only.
-> DX Pillar has one build-only skill. Use [the DX Pillar template](#reuse-dx-pillar-for-another-chat-space)
-> to configure delivery in each Automation, for both existing and new destinations.
+> Both skills are build-only. Use the same [Agent instructions template](#cursor-automation)
+> for each Automation. Configure its expected Chat space and webhook secret
+> separately from the skill.
 
-## Reuse DX Pillar for another Chat space
+## Cursor Automation
 
-1. Select this repo and `main` for the new Automation. Enable read-only Jira
-   access. The [build-only skill](.cursor/skills/dx-pillar-metrics-alerts/SKILL.md)
-   reports on Vikings, Apollo, CRM, and Outreach; changing the Chat
-   destination does not change the Jira team scope.
-2. Use an incoming webhook for the intended Chat space. Store its full URL
+1. Select this repo and `main`. Enable Jira read access for both scorecards.
+   DX-Vikings also needs GitHub read access for the stale INS PR count.
+2. Choose the `<SKILL_FOLDER>`:
+   - [`dx-vikings-metrics-alerts`](.cursor/skills/dx-vikings-metrics-alerts/SKILL.md):
+     Vikings and Outreach, with a stale INS PR summary.
+   - [`dx-pillar-metrics-alerts`](.cursor/skills/dx-pillar-metrics-alerts/SKILL.md):
+     Vikings, Apollo, CRM, and Outreach; Jira only.
+   Changing the Chat destination does not change the Jira team scope.
+3. Use an incoming webhook for the intended Chat space. Store its full URL
    as a Cursor **Runtime Secret**. Keep the existing secret when migrating
    an Automation; for a different space use a separate webhook and secret.
-3. Paste the template below into that DX Pillar Automation. Replace
-   `<EXPECTED_SPACE_ID>` with the ID from the regular Chat space link and
+4. Replace any previous `--notify` instructions with the template below. Set
+   `<SKILL_FOLDER>` to the chosen folder, `<EXPECTED_SPACE_ID>` to the ID from
+   the regular Chat space link, and
    `<TEAM_WEBHOOK_SECRET>` with the secret's **name**, never its value.
-4. Run the Automation once and confirm it posts only to the intended
-   space before enabling its schedule.
+5. Run the Automation once and confirm one message appears in the intended
+   space. Keep the existing schedule when migrating an Automation.
 
 ```text
 Run once per trigger. Expected destination: spaces/<EXPECTED_SPACE_ID>.
@@ -37,7 +42,7 @@ git fetch --no-tags origin refs/heads/main
 git rev-parse --verify FETCH_HEAD
 
 Log the resulting SHA and substitute it in this command:
-git show <SHA>:.cursor/skills/dx-pillar-metrics-alerts/SKILL.md
+git show <SHA>:.cursor/skills/<SKILL_FOLDER>/SKILL.md
 Stop if any Git command fails.
 
 Use the fetched build-only skill once. Use its validated normal or degraded
@@ -51,61 +56,26 @@ Otherwise report a sanitized error or unconfirmed delivery. Never log the
 webhook URL. Then stop.
 ```
 
-## Skill
-
-`.cursor/skills/dx-vikings-metrics-alerts/`
-
-- Posts one Google Chat message via webhook secret `GCHAT_VIKINGS_WEBHOOK` (space `AAQAzmnTBMY`).
-- Read-only Jira + GitHub (stale INS PRs).
-
-## Cursor Automation
-
-This configuration is for the existing DX-Vikings Chat destination.
-
-1. Repo: `naik62/DX-Vikings-Metrics-Alerts` (branch `main`).
-2. Tools: Jira MCP (+ GitHub MCP optional). **No** Google Chat MCP.
-3. Secret: `GCHAT_VIKINGS_WEBHOOK` = incoming webhook URL for DX-Vikings Chat.
-4. Paste this into **Agent instructions**:
-
-```text
-In the automation repo, fetch main before collecting any digest data:
-git fetch --no-tags origin refs/heads/main
-git rev-parse --verify FETCH_HEAD
-
-Log the resulting commit SHA. Read the skill at that exact SHA with:
-git show <SHA>:.cursor/skills/dx-vikings-metrics-alerts/SKILL.md
-Replace <SHA> with the value returned above. If any Git command fails, stop
-without posting. Do not use the checked-out skill, slash command, or reference.md.
-
-Follow the fetched skill once in --notify mode. Keep Jira and GitHub read-only.
-Before sending, validate the built message against that same fetched skill:
-- Normal digest: use the title and GA-filter link label from Output shape.
-- Degraded digest: use the Failure path format; no Links footer is required.
-Do not hardcode a title or link label in these Agent instructions.
-
-Make at most one webhook POST via GCHAT_VIKINGS_WEBHOOK. Do not use Google Chat MCP.
-Claim success only with HTTP 200. Then stop.
-```
-
-5. Schedule (UTC), one cron per automation:
-   - 10:00 IST → `30 4 * * *`
-   - 15:30 IST → `0 10 * * *`
+For a trigger that uses UTC, examples are 10:00 AM IST → `30 4 * * *` and
+3:30 PM IST → `0 10 * * *`.
 
 ## Interactive
 
 Preview in Cursor with this repo open:
 
 ```text
-/dx-vikings-metrics-alerts --dry-notify
+/dx-vikings-metrics-alerts
+/dx-pillar-metrics-alerts
 ```
 
 ## DX Pillar Automation
 
-Use [the same template](#reuse-dx-pillar-for-another-chat-space) for
-DX-Notifications, DX-Leads, or any other destination. Keep the existing
-repo, schedule, and webhook secret. Replace any previous Pillar prompt that
-delegated delivery to `--notify` or pointed to a separate builder path.
-Keep the expected space ID and secret name in the Automation.
+Use [the shared template](#cursor-automation) with `dx-pillar-metrics-alerts`.
+Replace any older prompt that delegated delivery to `--notify` or pointed
+to a separate builder path.
 
-To preview the scorecard in Cursor, run `/dx-pillar-metrics-alerts` without
-any arguments. The skill never posts.
+## Reuse DX Pillar for another Chat space
+
+Use the [shared template](#cursor-automation) with a different expected
+space ID and a separate webhook secret. The same skill builds the scorecard
+for DX-Notifications, DX-Leads, or any other configured destination.
