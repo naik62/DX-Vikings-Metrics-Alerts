@@ -40,6 +40,25 @@ a message, regardless of arguments passed to this skill.
 
 Never rely on Team name match alone in JQL.
 
+## Data completeness
+
+Before calculating counts or choosing actions, confirm that **every required
+Jira query and the GitHub PR query** finished successfully and returned all
+pages. Follow the source's pagination tokens, cursors, or next links until
+its documented end-of-results signal. Do not treat a short page, client
+limit, or truncated tool output as proof of completion.
+
+For Jira, paginate each query separately, including both halves of the CFD
+union. Count distinct issue keys. If a connector truncates results, request
+only the needed fields and use smaller pages. Verify the fields needed to
+classify and count issues: a confirmed empty assignee means unassigned, but
+an omitted or unreadable field is not evidence that it is empty.
+
+Use the **Failure path** if a required query fails, a page is missing, a
+cursor cannot advance, required data is unusable, or completeness cannot be
+confirmed. Do not use partial counts, substitute zeros, or mark the run all
+clear. A completed query with no matching items is a real zero.
+
 ## Queries
 
 ### 1) GA blockers
@@ -124,6 +143,14 @@ Repo: `Solutions-and-Technology/infinity-notification-service`
 Open, not draft, created > 5 calendar days (IST), `reviewDecision` ≠ `APPROVED`.  
 Compute total, oldest Nd, top authors with counts, dominant review state.  
 Build filtered GitHub URL. Never list individual PRs.
+
+Fetch the complete set of open PRs with a paginated source that returns
+`reviewDecision`. For GitHub GraphQL, follow `pageInfo.endCursor` while
+`pageInfo.hasNextPage` is true. Do not use a fixed-limit `gh pr list` result
+as the complete set unless the end of the results is independently verified.
+Deduplicate by PR number, then apply the draft, age, and review filters.
+An explicit null `reviewDecision` is valid and means no approval decision;
+an omitted `reviewDecision` or a partial GraphQL response is not usable.
 
 ## Action rules
 
@@ -215,8 +242,9 @@ Show a block only if its count is positive; show at most three issues per block:
 
 ## Failure path
 
-If required Jira or GitHub data is unavailable, return this degraded message
-with a short, sanitized error. Do not fill missing counts with zeros.
+If any required Jira or GitHub query is incomplete or unusable, return this
+degraded message with the query name and a short, sanitized reason.
+Do not include a partial scorecard.
 
 ```text
 *DX-Vikings/Outreach Health Scorecard* — <timestamp>
@@ -230,10 +258,11 @@ Retry next run or check Jira/GitHub access
 ## Validation
 
 Confirm the title and IST timestamp against the template and preserve line
-breaks. For a normal digest, verify that Action Today comes first, the single
-grid has both team columns and all seven Jira rows, the stale PR summary sits
-outside the grid, and the footer links filter `140957` as `GA Blockers`. For
-the failure path, verify the degraded format and absence of a scorecard.
+breaks. For a normal digest, confirm complete Jira and GitHub results,
+verify that Action Today comes first, the single grid has both team columns
+and all seven Jira rows, the stale PR summary sits outside the grid, and the
+footer links filter `140957` as `GA Blockers`. For the failure path, verify
+the degraded format and absence of a scorecard.
 Fix formatting in memory. Return only the validated text, with no
 surrounding fence or progress commentary. If validation cannot pass, report
 the failure to the caller without returning a deliverable message.
