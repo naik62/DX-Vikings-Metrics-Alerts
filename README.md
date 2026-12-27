@@ -68,8 +68,8 @@ webhook URL. Then stop.
 
 ### Schedule
 
-Use one UTC trigger per Automation: `30 4,10 * * *` runs daily at
-**10:00 AM and 4:00 PM IST**. Check the saved trigger’s next-run preview.
+Use one UTC trigger per Automation: `30 4 * * *` runs daily at
+**10:00 AM IST**. Check the saved trigger’s next-run preview.
 
 ### Troubleshoot stale PR access
 
